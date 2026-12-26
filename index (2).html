@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0e0e10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Гардероб — Сыктывкар</title>
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --surface: #17171a;
+      --surface-2: #202024;
+      --surface-3: #2a2a30;
+      --border: #2a2a30;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-2: #d4d4d8;
+      --muted: #8e8e98;
+      --primary: #f4f4f5;
+      --primary-text: #0e0e10;
+      --danger: #e5484d;
+      --danger-bg: rgba(229, 72, 77, 0.12);
+      --warn: #e5a00d;
+      --warn-bg: rgba(229, 160, 13, 0.12);
+      --ok: #30a46c;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    svg.ico {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Шапка */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .weather-pill:active {
+      background: var(--surface-2);
+    }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* Карточки и заголовки */
+    .section-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .muted-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Компактная погода */
+    .weather-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .weather-main {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .weather-temp {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .weather-cond {
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    .weather-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .weather-details strong {
+      color: var(--text-2);
+      font-weight: 500;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-3);
+    }
+
+    /* Сценарии (Куда идём) */
+    .events-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .event-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: inherit;
+      transition: border-color 0.12s, background-color 0.12s;
+    }
+
+    .event-btn.full-width {
+      grid-column: span 2;
+    }
+
+    .event-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .event-btn strong {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .event-btn small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .event-btn.selected small {
+      color: #3f3f46;
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid transparent;
+      transition: opacity 0.12s, background-color 0.12s;
+    }
+
+    .btn:active { opacity: 0.85; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-2);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: rgba(229, 72, 77, 0.35);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-row > .btn {
+      flex: 1;
+    }
+
+    /* Поля ввода */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-strong);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.4;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      padding-right: 42px;
+    }
+
+    .input-eye {
+      position: absolute;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Результат образа */
+    .outfit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .outfit-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .outfit-card img {
+      width: 100%;
+      height: 148px;
+      object-fit: cover;
+      display: block;
+      background: #09090b;
+    }
+
+    .outfit-card-body {
+      padding: 8px 10px;
+    }
+
+    .tag-layer {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .outfit-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .stylist-note {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-2);
+      white-space: pre-line;
+    }
+
+    /* Шкаф */
+    .wardrobe-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+    .wardrobe-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .cloth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .cloth-card:active {
+      border-color: var(--border-strong);
+    }
+
+    .cloth-thumb {
+      position: relative;
+      width: 100%;
+      height: 162px;
+      background: #09090b;
+    }
+
+    .cloth-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cloth-cat-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(14, 14, 16, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    .cloth-info {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .cloth-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cloth-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .cloth-desc {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      grid-column: span 2;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Прогресс пакетной загрузки */
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .bar-bg {
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s;
+    }
+
+    /* Баннеры и тост */
+    .banner {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+      word-break: break-word;
+    }
+
+    .banner-warn {
+      background: var(--warn-bg);
+      border: 1px solid rgba(229, 160, 13, 0.35);
+      color: #f5d07a;
+    }
+
+    .banner-error {
+      background: var(--danger-bg);
+      border: 1px solid rgba(229, 72, 77, 0.4);
+      color: #fca5a5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: var(--primary);
+      color: var(--primary-text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 60;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Модалка (Bottom Sheet) для добавления/редактирования вещи */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .photo-picker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .photo-preview {
+      width: 78px;
+      height: 78px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      object-fit: cover;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .photo-placeholder {
+      width: 78px;
+      height: 78px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .photo-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .photo-actions .btn {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Нижняя навигация */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 6px 4px;
+      font-family: inherit;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .nav-btn svg.ico {
+      width: 21px;
+      height: 21px;
+    }
+
+    .version-tag {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 class="brand">Гардероб</h1>
+  <button type="button" class="weather-pill" id="hdrWeatherBtn" title="Обновить погоду">
+    <span id="hdrWeatherText">Сыктывкар</span>
+  </button>
+</header>
+
+<main>
+  <div id="debugError" class="banner banner-error"></div>
+
+  <!-- ВКЛАДКА 1: ПОДБОР ОБРАЗА -->
+  <section id="tab-fit" class="tab-section active">
+    <div id="apiWarning" class="banner banner-warn">
+      Не указан ключ Gemini API. Открой вкладку <b>«Настройки»</b> и вставь ключ из Google AI Studio.
+    </div>
+
+    <div class="section-block">
+      <div class="weather-row">
+        <div>
+          <div class="weather-main">
+            <span class="weather-temp" id="wTemp">—</span>
+            <span class="weather-cond" id="weatherDesc">Загрузка погоды...</span>
+          </div>
+          <p class="muted-note" id="weatherCitySub" style="margin-top:4px;">Сыктывкар</p>
+        </div>
+        <button type="button" class="icon-btn" id="refreshWeatherBtn" aria-label="Обновить погоду">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+      </div>
+      <div class="weather-details">
+        <span>Ощущается: <strong id="wFeels">—</strong></span>
+        <span>Ветер: <strong id="wWind">—</strong></span>
+        <span id="weatherMeta">Запрос...</span>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Куда идём</h2>
+      </div>
+      <div class="events-grid" id="eventsContainer">
+        <button type="button" class="event-btn selected" data-event="Учёба (колледж/техникум: на улице холодно, внутри тепло, нужна удобная многослойность)">
+          <strong>Учёба</strong>
+          <small>Слои, тепло в аудитории</small>
+        </button>
+        <button type="button" class="event-btn" data-event="В магазин (быстро сбегать за продуктами, практично и свободно)">
+          <strong>В магазин</strong>
+          <small>Быстро и практично</small>
+        </button>
+        <button type="button" class="event-btn" data-event="С собакой гулять на 10 минут (максимально быстро накинуть, тепло и немарко)">
+          <strong>С собакой</strong>
+          <small>На 10 мин, немарко</small>
+        </button>
+        <button type="button" class="event-btn" data-event="Прогулка (долгая ходьба по улице, важна защита от ветра и тепло)">
+          <strong>Прогулка</strong>
+          <small>Защита от ветра</small>
+        </button>
+        <button type="button" class="event-btn full-width" data-event="Выход в люди: кино, театр или встреча (самый стильный и аккуратный образ с хорошим сочетанием цветов)">
+          <strong>Выход в люди</strong>
+          <small>Кино, театр, встреча — аккуратно и по цвету</small>
+        </button>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <input type="text" id="extraNoteInput" placeholder="Уточнение (необязательно): например, «дождь» или «без худи»" />
+      </div>
+
+      <button type="button" id="generateBtn" class="btn btn-primary btn-block">
+        Собрать образ
+      </button>
+    </div>
+
+    <div id="outfitResultCard" class="section-block" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-title">Подобранный образ</h2>
+        <button type="button" class="btn btn-ghost" id="regenBtn" style="padding:6px 10px; font-size:12px;">
+          Другой вариант
+        </button>
+      </div>
+      <div id="outfitCards" class="outfit-grid"></div>
+      <div id="stylistNote" class="stylist-note"></div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА 2: МОЙ ШКАФ -->
+  <section id="tab-wardrobe" class="tab-section">
+    <div class="wardrobe-toolbar">
+      <button type="button" class="btn btn-primary" id="openAddModalBtn" style="flex:1.2;">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Добавить вещь
+      </button>
+      <button type="button" class="btn btn-secondary" id="batchUploadBtn" style="flex:1;">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Пачкой (ИИ)
+      </button>
+      <input type="file" id="batchPhotoInput" accept="image/*" multiple style="display:none;" />
+    </div>
+
+    <div id="uploadProgress" class="progress-box">
+      <div style="display:flex; justify-content:space-between; font-size:13px;">
+        <span id="progressStatus">Обработка...</span>
+        <span id="progressCount" style="color:var(--muted);">0/0</span>
+      </div>
+      <div class="bar-bg"><div id="progressBar" class="bar-fill"></div></div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <input type="search" id="wardrobeSearch" placeholder="Поиск по названию или описанию..." />
+    </div>
+
+    <div class="filter-row" id="categoryFilters">
+      <button type="button" class="chip active" data-cat="all">Все (<span id="countAll">0</span>)</button>
+      <button type="button" class="chip" data-cat="base">База</button>
+      <button type="button" class="chip" data-cat="mid">Утепление</button>
+      <button type="button" class="chip" data-cat="outer">Верхняя</button>
+      <button type="button" class="chip" data-cat="bottom">Низ</button>
+      <button type="button" class="chip" data-cat="shoes">Обувь</button>
+      <button type="button" class="chip" data-cat="acc">Аксессуары</button>
+    </div>
+
+    <p class="muted-note" style="margin-bottom:10px;">Нажми на любую вещь, чтобы изменить название или описание.</p>
+    <div id="wardrobeGrid" class="wardrobe-grid"></div>
+  </section>
+
+  <!-- ВКЛАДКА 3: НАСТРОЙКИ -->
+  <section id="tab-settings" class="tab-section">
+    <div class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Ключ Gemini API</h2>
+      </div>
+      <p class="muted-note" style="margin-bottom:10px;">
+        Бесплатный ключ создаётся в Google AI Studio (aistudio.google.com). Для запросов к Gemini нужен VPN.
+      </p>
+      <div class="field">
+        <label for="apiKeyInput">API-ключ</label>
+        <div class="input-wrap">
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+          <button type="button" class="input-eye" id="toggleKeyBtn" aria-label="Показать ключ">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="modelSelect">Модель</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (основная)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (быстрая)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="saveSettingsBtn">Сохранить</button>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Город для погоды</h2>
+      </div>
+      <div class="field">
+        <label for="cityInput">Название города</label>
+        <input type="text" id="cityInput" value="Сыктывкар" placeholder="Сыктывкар" />
+      </div>
+      <button type="button" class="btn btn-secondary btn-block" id="updateCityBtn">Обновить город</button>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Резервная копия</h2>
+      </div>
+      <p class="muted-note" style="margin-bottom:10px;">
+        Вещи хранятся в памяти браузера. Периодически сохраняй файл бэкапа, чтобы не потерять шкаф при очистке кэша.
+      </p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="exportBackupBtn">Скачать JSON</button>
+        <button type="button" class="btn btn-secondary" id="importBackupBtn">Загрузить JSON</button>
+        <input type="file" id="backupInput" accept=".json" style="display:none;" />
+      </div>
+    </div>
+
+    <div class="version-tag">Версия 3.0</div>
+  </section>
+</main>
+
+<!-- МОДАЛКА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ ВЕЩИ -->
+<div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="modalTitle">Новая вещь</h2>
+      <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Закрыть">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="photo-picker">
+      <img id="modalPhotoPreview" class="photo-preview" alt="Фото вещи" />
+      <div id="modalPhotoPlaceholder" class="photo-placeholder">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </div>
+      <div class="photo-actions">
+        <input type="file" id="singlePhotoInput" accept="image/*" style="display:none;" />
+        <button type="button" class="btn btn-secondary" id="pickSinglePhotoBtn">Выбрать фото</button>
+        <button type="button" class="btn btn-ghost" id="aiFillBtn">Определить по фото (ИИ)</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="itemNameInput">Название</label>
+      <input type="text" id="itemNameInput" placeholder="Например: Чёрный пуховик, Серые джоггеры" maxlength="60" />
+    </div>
+
+    <div class="field">
+      <label for="itemDescInput">Описание и заметки для стилиста</label>
+      <textarea id="itemDescInput" placeholder="Например: Очень тёплый, до -25, не продувает. Или: на флисе, хорошо сидит со свободным верхом." maxlength="260"></textarea>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label for="itemCategoryInput">Категория</label>
+        <select id="itemCategoryInput">
+          <option value="base">База (футболка / лонгслив)</option>
+          <option value="mid">Утепление (худи / свитер)</option>
+          <option value="outer">Верхняя одежда</option>
+          <option value="bottom">Низ (штаны / джинсы)</option>
+          <option value="shoes">Обувь</option>
+          <option value="acc">Шапка / Аксессуары</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="itemWarmthInput">Сезонность</label>
+        <select id="itemWarmthInput">
+          <option value="зима">Зима</option>
+          <option value="демисезон">Демисезон</option>
+          <option value="лето">Лето</option>
+          <option value="всесезон">Всесезон</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label for="itemColorInput">Цвет</label>
+        <input type="text" id="itemColorInput" placeholder="Чёрный, серый..." maxlength="30" />
+      </div>
+      <div class="field">
+        <label for="itemStyleInput">Стиль</label>
+        <select id="itemStyleInput">
+          <option value="повседневный">Повседневный</option>
+          <option value="стритвир">Стритвир</option>
+          <option value="спорт">Спорт</option>
+          <option value="классика">Классика</option>
+          <option value="домашний">Домашний</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button type="button" class="btn btn-danger" id="deleteItemBtn" style="display:none; flex:0.6;">Удалить</button>
+      <button type="button" class="btn btn-primary" id="saveItemBtn">Сохранить вещь</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="fit">
+    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    <span>Образ</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="wardrobe">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+    <span>Шкаф</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="settings">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Настройки</span>
+  </button>
+</nav>
+
+<script>
+  // --- ПЕРЕХВАТ ОШИБОК И УВЕДОМЛЕНИЯ ---
+  function showDebugError(msg) {
+    const el = document.getElementById("debugError");
+    if (!el) return;
+    el.style.display = "block";
+    el.textContent = "Ошибка: " + msg;
+  }
+
+  function clearDebugError() {
+    const el = document.getElementById("debugError");
+    if (!el) return;
+    el.style.display = "none";
+    el.textContent = "";
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      el.classList.remove("show");
+    }, 2400);
+  }
+
+  window.addEventListener("error", function(e) {
+    showDebugError(e.message || "Неизвестная ошибка скрипта");
+  });
+
+  window.addEventListener("unhandledrejection", function(e) {
+    const msg = e.reason && e.reason.message ? e.reason.message : String(e.reason || "Ошибка промиса");
+    showDebugError(msg);
+  });
+
+  // --- ХРАНИЛИЩЕ И УТИЛИТЫ ---
+  function safeGetStorage(key) {
+    try { return localStorage.getItem(key); } catch (_) { return null; }
+  }
+
+  function safeSetStorage(key, val) {
+    try { localStorage.setItem(key, val); } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function sleep(ms) {
+    return new Promise(function(resolve) { setTimeout(resolve, ms); });
+  }
+
+  async function fetchWithTimeout(url, options, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(function() { controller.abort(); }, timeoutMs || 10000);
+    try {
+      const opts = Object.assign({}, options || {}, { signal: controller.signal });
+      return await fetch(url, opts);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function formatTimeNow() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function extractJson(text) {
+    const raw = String(text || "").trim();
+    try { return JSON.parse(raw); } catch (_) {}
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    try { return JSON.parse(cleaned); } catch (_) {}
+    const match = cleaned.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]);
+    throw new Error("ИИ вернул невалидный JSON");
+  }
+
+  // --- СОСТОЯНИЕ ---
+  const DEFAULT_CITY = { name: "Сыктывкар", lat: 61.6688, lon: 50.8364 };
+  const CAT_LABELS = {
+    base: "База",
+    mid: "Утепление",
+    outer: "Верхняя",
+    bottom: "Низ",
+    shoes: "Обувь",
+    acc: "Аксессуары"
+  };
+
+  let db = null;
+  let currentWeather = null;
+  let currentFilter = "all";
+  let searchQuery = "";
+  let wardrobeCache = [];
+  let lastOutfitIds = [];
+  let editingItemId = null;
+  let modalImageData = null; // { dataUrl, base64, mimeType }
+
+  const firstEventBtn = document.querySelector(".event-btn.selected");
+  let selectedEvent = firstEventBtn ? firstEventBtn.dataset.event : "";
+
+  function getSavedCity() {
+    try {
+      const raw = safeGetStorage("wardrobe_city");
+      if (!raw) return DEFAULT_CITY;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.name && typeof parsed.lat === "number" && typeof parsed.lon === "number") {
+        return parsed;
+      }
+    } catch (_) {}
+    return DEFAULT_CITY;
+  }
+
+  function getApiKey() {
+    return (safeGetStorage("gemini_api_key") || "").trim();
+  }
+
+  function getModel() {
+    return safeGetStorage("gemini_model") || "gemini-2.5-flash";
+  }
+
+  // --- БАЗА ДАННЫХ (IndexedDB — совместима с v2) ---
+  function initDB() {
+    return new Promise(function(resolve, reject) {
+      if (!window.indexedDB) {
+        reject(new Error("IndexedDB не поддерживается в этом браузере"));
+        return;
+      }
+      const req = indexedDB.open("WardrobeAI_DB", 1);
+      req.onupgradeneeded = function(e) {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains("clothes")) {
+          database.createObjectStore("clothes", { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function(e) {
+        db = e.target.result;
+        resolve(db);
+      };
+      req.onerror = function() {
+        reject(req.error || new Error("Не удалось открыть локальную базу"));
+      };
+    });
+  }
+
+  function getAllClothes() {
+    if (!db) return Promise.resolve([]);
+    return new Promise(function(resolve, reject) {
+      const tx = db.transaction("clothes", "readonly");
+      const req = tx.objectStore("clothes").getAll();
+      req.onsuccess = function() { resolve(req.result || []); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function saveClothItem(item) {
+    if (!db) return Promise.reject(new Error("Локальная база не инициализирована"));
+    return new Promise(function(resolve, reject) {
+      const tx = db.transaction("clothes", "readwrite");
+      const req = tx.objectStore("clothes").put(item);
+      req.onsuccess = function() { resolve(item); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function deleteClothItem(id) {
+    if (!db) return Promise.reject(new Error("Локальная база не инициализирована"));
+    return new Promise(function(resolve, reject) {
+      const tx = db.transaction("clothes", "readwrite");
+      const req = tx.objectStore("clothes").delete(id);
+      req.onsuccess = function() { resolve(); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  // --- НАВИГАЦИЯ ---
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-section").forEach(function(sec) {
+      sec.classList.remove("active");
+    });
+    const target = document.getElementById("tab-" + tabName);
+    if (target) target.classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach(function(btn) {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+
+    if (tabName === "wardrobe") renderWardrobe();
+  }
+
+  // --- ПОГОДА (Open-Meteo) ---
+  function decodeWeatherCode(code) {
+    if (code === 0) return "Ясно";
+    if (code <= 3) return "Облачно";
+    if (code === 45 || code === 48) return "Туман";
+    if (code >= 51 && code <= 57) return "Морось";
+    if (code >= 61 && code <= 67) return "Дождь";
+    if (code >= 71 && code <= 77) return "Снег";
+    if (code >= 80 && code <= 82) return "Ливень";
+    if (code >= 85 && code <= 86) return "Снегопад";
+    if (code >= 95) return "Гроза";
+    return "Пасмурно";
+  }
+
+  async function fetchWeather() {
+    const city = getSavedCity();
+    document.getElementById("weatherCitySub").textContent = city.name;
+    document.getElementById("weatherDesc").textContent = "Загрузка...";
+    document.getElementById("weatherMeta").textContent = "Обновление...";
+    document.getElementById("hdrWeatherText").textContent = city.name;
+
+    try {
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=" + city.lat +
+        "&longitude=" + city.lon +
+        "&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,precipitation" +
+        "&wind_speed_unit=ms&timezone=auto";
+
+      const res = await fetchWithTimeout(url, {}, 10000);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const cur = data.current;
+      if (!cur) throw new Error("Пустой ответ погоды");
+
+      const temp = Math.round(cur.temperature_2m);
+      const feels = Math.round(cur.apparent_temperature);
+      const wind = Math.round(cur.wind_speed_10m);
+      const precip = Number(cur.precipitation || 0);
+      const desc = decodeWeatherCode(cur.weather_code);
+
+      currentWeather = {
+        city: city.name,
+        temp: temp,
+        feels: feels,
+        wind: wind,
+        precip: precip,
+        desc: desc
+      };
+
+      const signT = temp > 0 ? "+" + temp : String(temp);
+      const signF = feels > 0 ? "+" + feels : String(feels);
+
+      document.getElementById("hdrWeatherText").textContent = city.name + ", " + signT + "°";
+      document.getElementById("wTemp").textContent = signT + "°C";
+      document.getElementById("weatherDesc").textContent = desc + (precip > 0 ? " (" + precip + " мм)" : "");
+      document.getElementById("wFeels").textContent = signF + "°C";
+      document.getElementById("wWind").textContent = wind + " м/с";
+      document.getElementById("weatherMeta").textContent = "в " + formatTimeNow();
+    } catch (err) {
+      document.getElementById("hdrWeatherText").textContent = city.name;
+      document.getElementById("weatherDesc").textContent = "Нет связи";
+      document.getElementById("weatherMeta").textContent = err.name === "AbortError" ? "таймаут" : err.message;
+    }
+  }
+
+  async function updateCity() {
+    const name = document.getElementById("cityInput").value.trim();
+    if (!name) return showToast("Введи название города");
+
+    try {
+      const url = "https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(name) + "&count=1&language=ru&format=json";
+      const res = await fetchWithTimeout(url, {}, 10000);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (!data.results || !data.results.length) {
+        showToast("Город не найден");
+        return;
+      }
+      const r = data.results[0];
+      const cityObj = { name: r.name, lat: r.latitude, lon: r.longitude };
+      safeSetStorage("wardrobe_city", JSON.stringify(cityObj));
+      document.getElementById("cityInput").value = r.name;
+      await fetchWeather();
+      showToast("Город обновлён: " + r.name);
+    } catch (err) {
+      showDebugError("Поиск города: " + err.message);
+    }
+  }
+
+  // --- GEMINI API ---
+  async function callGemini(parts, expectJson) {
+    const apiKey = getApiKey();
+    if (!apiKey) throw new Error("Не указан ключ Gemini API в Настройках");
+    const model = getModel();
+
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+
+    const payload = {
+      contents: [{ parts: parts }],
+      generationConfig: { temperature: 0.4 }
+    };
+    if (expectJson) {
+      payload.generationConfig.responseMimeType = "application/json";
+    }
+
+    const res = await fetchWithTimeout(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }, 35000);
+
+    const data = await res.json().catch(function() { return {}; });
+    if (!res.ok) {
+      const msg = data.error && data.error.message ? data.error.message : ("HTTP " + res.status);
+      throw new Error(msg);
+    }
+
+    const partsArr = (data.candidates &&
+      data.candidates[0] &&
+      data.candidates[0].content &&
+      data.candidates[0].content.parts) || [];
+
+    const text = partsArr
+      .filter(function(p) { return p && typeof p.text === "string" && !p.thought; })
+      .map(function(p) { return p.text; })
+      .join("\n")
+      .trim();
+
+    if (!text) throw new Error("Пустой ответ от Gemini");
+    return expectJson ? extractJson(text) : text;
+  }
+
+  async function recognizeClothingWithAI(imgObj) {
+    const prompt = "Ты стилист. Определи вещь одежды на фото. Верни строго JSON без пояснений: " +
+      '{"name":"короткое название на русском","category":"base | mid | outer | bottom | shoes | acc",' +
+      '"color":"основной цвет","warmth":"лето | демисезон | зима | всесезон",' +
+      '"style":"повседневный | спорт | стритвир | классика | домашний","notes":"материал, фасон или особенности до 10 слов"}. ' +
+      "base=футболка/лонгслив/рубашка, mid=худи/свитшот/свитер/кофта, outer=куртка/пуховик/пальто/ветровка, bottom=джинсы/штаны/шорты, shoes=обувь, acc=шапка/шарф/перчатки/сумка.";
+
+    const parsed = await callGemini([
+      { text: prompt },
+      { inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } }
+    ], true);
+
+    return {
+      name: String(parsed.name || "Вещь").slice(0, 60),
+      category: CAT_LABELS[parsed.category] ? parsed.category : "base",
+      color: String(parsed.color || "").slice(0, 30),
+      warmth: normalizeSelectValue(parsed.warmth, ["зима", "демисезон", "лето", "всесезон"], "всесезон"),
+      style: normalizeSelectValue(parsed.style, ["повседневный", "стритвир", "спорт", "классика", "домашний"], "повседневный"),
+      notes: String(parsed.notes || "").slice(0, 260)
+    };
+  }
+
+  function normalizeSelectValue(val, allowed, fallback) {
+    const v = String(val || "").trim().toLowerCase();
+    for (let i = 0; i < allowed.length; i++) {
+      if (v === allowed[i]) return allowed[i];
+    }
+    return fallback;
+  }
+
+  // --- СЖАТИЕ ФОТО ---
+  function compressImage(file, maxSide, quality) {
+    return new Promise(function(resolve, reject) {
+      const reader = new FileReader();
+      reader.onerror = function() { reject(new Error("Ошибка чтения файла")); };
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onerror = function() { reject(new Error("Не удалось открыть изображение")); };
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSide) {
+            h = Math.round(h * maxSide / w);
+            w = maxSide;
+          } else if (h >= w && h > maxSide) {
+            w = Math.round(w * maxSide / h);
+            h = maxSide;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve({
+            dataUrl: dataUrl,
+            base64: dataUrl.split(",")[1],
+            mimeType: "image/jpeg"
+          });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function dataUrlToImageObj(dataUrl) {
+    if (!dataUrl || typeof dataUrl !== "string") return null;
+    const parts = dataUrl.split(",");
+    const mimeMatch = parts[0].match(/data:([^;]+);base64/);
+    return {
+      dataUrl: dataUrl,
+      base64: parts[1] || "",
+      mimeType: mimeMatch ? mimeMatch[1] : "image/jpeg"
+    };
+  }
+
+  // --- МОДАЛКА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ ВЕЩИ ---
+  function setModalPreview(dataUrl) {
+    const imgEl = document.getElementById("modalPhotoPreview");
+    const phEl = document.getElementById("modalPhotoPlaceholder");
+    if (dataUrl) {
+      imgEl.src = dataUrl;
+      imgEl.style.display = "block";
+      phEl.style.display = "none";
+    } else {
+      imgEl.src = "";
+      imgEl.style.display = "none";
+      phEl.style.display = "flex";
+    }
+  }
+
+  function openItemModal(item) {
+    clearDebugError();
+    const isEdit = Boolean(item && item.id);
+    editingItemId = isEdit ? item.id : null;
+    modalImageData = isEdit ? dataUrlToImageObj(item.image) : null;
+
+    document.getElementById("modalTitle").textContent = isEdit ? "Редактировать вещь" : "Новая вещь";
+    document.getElementById("saveItemBtn").textContent = isEdit ? "Сохранить изменения" : "Добавить в шкаф";
+    document.getElementById("deleteItemBtn").style.display = isEdit ? "inline-flex" : "none";
+    document.getElementById("pickSinglePhotoBtn").textContent = isEdit ? "Заменить фото" : "Выбрать фото";
+
+    setModalPreview(isEdit ? item.image : null);
+
+    document.getElementById("itemNameInput").value = isEdit ? (item.name || "") : "";
+    document.getElementById("itemDescInput").value = isEdit ? (item.notes || "") : "";
+    document.getElementById("itemCategoryInput").value = isEdit && CAT_LABELS[item.category] ? item.category : "base";
+    document.getElementById("itemWarmthInput").value = isEdit ? normalizeSelectValue(item.warmth, ["зима", "демисезон", "лето", "всесезон"], "всесезон") : "всесезон";
+    document.getElementById("itemColorInput").value = isEdit ? (item.color || "") : "";
+    document.getElementById("itemStyleInput").value = isEdit ? normalizeSelectValue(item.style, ["повседневный", "стритвир", "спорт", "классика", "домашний"], "повседневный") : "повседневный";
+
+    document.getElementById("itemModal").classList.add("open");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeItemModal() {
+    document.getElementById("itemModal").classList.remove("open");
+    document.body.classList.remove("modal-open");
+    editingItemId = null;
+    modalImageData = null;
+    document.getElementById("singlePhotoInput").value = "";
+  }
+
+  async function handleSinglePhotoSelect(file) {
+    if (!file) return;
+    try {
+      modalImageData = await compressImage(file, 640, 0.75);
+      setModalPreview(modalImageData.dataUrl);
+      document.getElementById("pickSinglePhotoBtn").textContent = "Заменить фото";
+    } catch (err) {
+      showDebugError("Фото: " + err.message);
+    } finally {
+      document.getElementById("singlePhotoInput").value = "";
+    }
+  }
+
+  async function fillModalWithAI() {
+    if (!modalImageData || !modalImageData.base64) {
+      showToast("Сначала выбери фото вещи");
+      return;
+    }
+    if (!getApiKey()) {
+      showToast("Сначала добавь ключ Gemini API в Настройках");
+      return;
+    }
+
+    const btn = document.getElementById("aiFillBtn");
+    btn.disabled = true;
+    btn.textContent = "Анализирую...";
+
+    try {
+      const info = await recognizeClothingWithAI(modalImageData);
+      const nameInput = document.getElementById("itemNameInput");
+      const descInput = document.getElementById("itemDescInput");
+
+      if (!nameInput.value.trim()) nameInput.value = info.name;
+      if (!descInput.value.trim()) descInput.value = info.notes;
+      document.getElementById("itemCategoryInput").value = info.category;
+      document.getElementById("itemWarmthInput").value = info.warmth;
+      document.getElementById("itemColorInput").value = info.color;
+      document.getElementById("itemStyleInput").value = info.style;
+      showToast("Поля заполнены");
+    } catch (err) {
+      showDebugError("ИИ-распознавание: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Определить по фото (ИИ)";
+    }
+  }
+
+  async function saveItemFromModal() {
+    if (!modalImageData || !modalImageData.dataUrl) {
+      showToast("Добавь фото вещи");
+      return;
+    }
+
+    const name = document.getElementById("itemNameInput").value.trim();
+    if (!name) {
+      showToast("Введи название вещи");
+      document.getElementById("itemNameInput").focus();
+      return;
+    }
+
+    const existing = editingItemId
+      ? wardrobeCache.find(function(c) { return c.id === editingItemId; })
+      : null;
+
+    const item = {
+      id: editingItemId || ("item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
+      image: modalImageData.dataUrl,
+      name: name.slice(0, 60),
+      category: document.getElementById("itemCategoryInput").value,
+      color: document.getElementById("itemColorInput").value.trim().slice(0, 30) || "не указан",
+      warmth: document.getElementById("itemWarmthInput").value,
+      style: document.getElementById("itemStyleInput").value,
+      notes: document.getElementById("itemDescInput").value.trim().slice(0, 260),
+      createdAt: existing && existing.createdAt ? existing.createdAt : Date.now()
+    };
+
+    try {
+      await saveClothItem(item);
+      const wasEdit = Boolean(editingItemId);
+      closeItemModal();
+      await renderWardrobe();
+      showToast(wasEdit ? "Изменения сохранены" : "Вещь добавлена");
+    } catch (err) {
+      showDebugError("Сохранение: " + err.message);
+    }
+  }
+
+  async function deleteItemFromModal() {
+    if (!editingItemId) return;
+    if (!confirm("Удалить эту вещь из шкафа?")) return;
+    try {
+      await deleteClothItem(editingItemId);
+      closeItemModal();
+      await renderWardrobe();
+      showToast("Вещь удалена");
+    } catch (err) {
+      showDebugError("Удаление: " + err.message);
+    }
+  }
+
+  // --- ПАКЕТНАЯ ЗАГРУЗКА (ИИ) ---
+  async function handleBatchFiles(fileList) {
+    const files = Array.from(fileList || []);
+    const inputEl = document.getElementById("batchPhotoInput");
+    if (!files.length) return;
+
+    if (!getApiKey()) {
+      showToast("Сначала вставь ключ Gemini API в Настройках");
+      switchTab("settings");
+      if (inputEl) inputEl.value = "";
+      return;
+    }
+
+    clearDebugError();
+    const box = document.getElementById("uploadProgress");
+    const statusEl = document.getElementById("progressStatus");
+    const countEl = document.getElementById("progressCount");
+    const barEl = document.getElementById("progressBar");
+
+    box.style.display = "block";
+    barEl.style.width = "0%";
+
+    let okCount = 0;
+    let failCount = 0;
+    let lastErr = "";
+    let lastCreatedItem = null;
+
+    for (let i = 0; i < files.length; i++) {
+      statusEl.textContent = "Анализ фото " + (i + 1) + "...";
+      countEl.textContent = i + "/" + files.length;
+
+      try {
+        const img = await compressImage(files[i], 640, 0.72);
+        const info = await recognizeClothingWithAI(img);
+        const item = {
+          id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          image: img.dataUrl,
+          name: info.name,
+          category: info.category,
+          color: info.color || "не указан",
+          warmth: info.warmth,
+          style: info.style,
+          notes: info.notes,
+          createdAt: Date.now()
+        };
+        await saveClothItem(item);
+        lastCreatedItem = item;
+        okCount++;
+      } catch (err) {
+        failCount++;
+        lastErr = err.message;
+      }
+
+      countEl.textContent = (i + 1) + "/" + files.length;
+      barEl.style.width = Math.round(((i + 1) / files.length) * 100) + "%";
+      if (i < files.length - 1) await sleep(1200);
+    }
+
+    statusEl.textContent = "Готово. Добавлено: " + okCount + (failCount ? ", ошибок: " + failCount : "");
+    if (failCount) showDebugError("Часть фото не загрузилась: " + lastErr);
+    if (inputEl) inputEl.value = "";
+    await renderWardrobe();
+
+    if (files.length === 1 && lastCreatedItem) {
+      openItemModal(lastCreatedItem);
+      showToast("Проверь название и описание");
+    } else if (okCount > 0) {
+      showToast("Добавлено вещей: " + okCount);
+    }
+  }
+
+  // --- ОТОБРАЖЕНИЕ ШКАФА ---
+  async function renderWardrobe() {
+    const grid = document.getElementById("wardrobeGrid");
+    const countAll = document.getElementById("countAll");
+    if (!grid) return;
+
+    const clothes = await getAllClothes();
+    clothes.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    wardrobeCache = clothes;
+
+    if (countAll) countAll.textContent = String(clothes.length);
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = clothes.filter(function(item) {
+      if (currentFilter !== "all" && item.category !== currentFilter) return false;
+      if (!q) return true;
+      const hay = ((item.name || "") + " " + (item.notes || "") + " " + (item.color || "")).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="empty-state">' +
+        (clothes.length
+          ? "По выбранному фильтру ничего не найдено."
+          : "Шкаф пока пуст. Нажми «Добавить вещь» или загрузи фото пачкой.") +
+        "</div>";
+      return;
+    }
+
+    grid.innerHTML = filtered.map(function(item) {
+      const catName = CAT_LABELS[item.category] || item.category;
+      const descHtml = item.notes
+        ? '<div class="cloth-desc">' + escapeHtml(item.notes) + "</div>"
+        : "";
+      return '<button type="button" class="cloth-card" data-id="' + escapeHtml(item.id) + '">' +
+        '<div class="cloth-thumb">' +
+          '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" />' +
+          '<span class="cloth-cat-badge">' + escapeHtml(catName) + "</span>" +
+        "</div>" +
+        '<div class="cloth-info">' +
+          '<p class="cloth-title">' + escapeHtml(item.name) + "</p>" +
+          '<div class="cloth-meta">' + escapeHtml((item.color || "—") + " · " + (item.warmth || "всесезон")) + "</div>" +
+          descHtml +
+        "</div>" +
+      "</button>";
+    }).join("");
+  }
+
+  // --- ПОДБОР ОБРАЗА ---
+  async function generateOutfit(avoidPrevious) {
+    if (!getApiKey()) {
+      showToast("Сначала вставь ключ Gemini API в Настройках");
+      switchTab("settings");
+      return;
+    }
+
+    const clothes = await getAllClothes();
+    if (clothes.length < 2) {
+      showToast("Добавь хотя бы 2 вещи в «Шкаф»");
+      switchTab("wardrobe");
+      return;
+    }
+
+    const btn = document.getElementById("generateBtn");
+    const regenBtn = document.getElementById("regenBtn");
+    btn.disabled = true;
+    regenBtn.disabled = true;
+    btn.textContent = "Подбираю образ...";
+    clearDebugError();
+
+    try {
+      const weatherText = currentWeather
+        ? (currentWeather.city + ": " + currentWeather.temp + "°C, ощущается как " +
+           currentWeather.feels + "°C, ветер " + currentWeather.wind + " м/с, " +
+           currentWeather.desc + (currentWeather.precip > 0 ? ", осадки " + currentWeather.precip + " мм" : ""))
+        : "Погода не загрузилась, ориентируйся на текущий сезон в Сыктывкаре.";
+
+      const extraNote = document.getElementById("extraNoteInput").value.trim();
+
+      const catalog = clothes.map(function(c) {
+        return {
+          id: c.id,
+          name: c.name,
+          category: c.category,
+          color: c.color,
+          warmth: c.warmth,
+          style: c.style,
+          description: c.notes || ""
+        };
+      });
+
+      let prompt = "Ты мужской стилист. Подбери один реальный комплект одежды строго из списка вещей ниже.\n" +
+        "Погода: " + weatherText + "\n" +
+        "Повод: " + selectedEvent + "\n";
+
+      if (extraNote) {
+        prompt += "Пожелание пользователя: " + extraNote + "\n";
+      }
+      if (avoidPrevious && lastOutfitIds.length) {
+        prompt += "Предыдущий вариант (постарайся собрать другую комбинацию, если хватает вещей): " + JSON.stringify(lastOutfitIds) + "\n";
+      }
+
+      prompt += "Гардероб (JSON): " + JSON.stringify(catalog) + "\n" +
+        "Обязательно учитывай поле description (описание от владельца: реальная теплота, особенности и пометки по вещи).\n" +
+        'Верни строго JSON: {"itemIds":["id1","id2"],"note":"Краткий совет на русском (3-4 предложения): почему эти слои подходят под температуру/ветер и как они сочетаются"}. ' +
+        "Используй только существующие id из списка. Максимум по 1 вещи на слой (base, mid, outer, bottom, shoes), аксессуары по погоде.";
+
+      const parsed = await callGemini([{ text: prompt }], true);
+      const ids = Array.isArray(parsed.itemIds) ? parsed.itemIds : [];
+      const byId = {};
+      clothes.forEach(function(c) { byId[c.id] = c; });
+
+      const picked = ids.map(function(id) { return byId[id]; }).filter(Boolean);
+      if (!picked.length) throw new Error("ИИ не выбрал ни одной существующей вещи");
+
+      lastOutfitIds = picked.map(function(item) { return item.id; });
+
+      document.getElementById("outfitCards").innerHTML = picked.map(function(item) {
+        return '<div class="outfit-card">' +
+          '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" />' +
+          '<div class="outfit-card-body">' +
+            '<div class="tag-layer">' + escapeHtml(CAT_LABELS[item.category] || item.category) + "</div>" +
+            '<div class="outfit-name">' + escapeHtml(item.name) + "</div>" +
+          "</div></div>";
+      }).join("");
+
+      document.getElementById("stylistNote").textContent = parsed.note || "Образ собран с учётом погоды и повода.";
+      const resultCard = document.getElementById("outfitResultCard");
+      resultCard.style.display = "block";
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      showDebugError("Подбор образа: " + err.message);
+    } finally {
+      btn.disabled = false;
+      regenBtn.disabled = false;
+      btn.textContent = "Собрать образ";
+    }
+  }
+
+  // --- НАСТРОЙКИ И БЭКАП ---
+  function checkApiKeyWarning() {
+    const warn = document.getElementById("apiWarning");
+    if (!warn) return;
+    warn.style.display = getApiKey() ? "none" : "block";
+  }
+
+  function saveSettings() {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    const model = document.getElementById("modelSelect").value;
+    safeSetStorage("gemini_api_key", key);
+    safeSetStorage("gemini_model", model);
+    checkApiKeyWarning();
+    showToast(key ? "Настройки сохранены" : "Ключ очищен");
+  }
+
+  async function exportBackup() {
+    try {
+      const clothes = await getAllClothes();
+      const data = {
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        city: getSavedCity(),
+        clothes: clothes
+      };
+      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wardrobe-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Бэкап скачан (" + clothes.length + " шт.)");
+    } catch (err) {
+      showDebugError("Экспорт: " + err.message);
+    }
+  }
+
+  async function importBackup(file) {
+    const inputEl = document.getElementById("backupInput");
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const items = Array.isArray(data) ? data : (Array.isArray(data.clothes) ? data.clothes : null);
+      if (!items) throw new Error("Неверный формат файла бэкапа");
+
+      let count = 0;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i] && items[i].id && items[i].image) {
+          await saveClothItem(items[i]);
+          count++;
+        }
+      }
+      if (data.city && data.city.name) {
+        safeSetStorage("wardrobe_city", JSON.stringify(data.city));
+        document.getElementById("cityInput").value = data.city.name;
+      }
+      await renderWardrobe();
+      showToast("Загружено вещей: " + count);
+    } catch (err) {
+      showDebugError("Импорт: " + err.message);
+    } finally {
+      if (inputEl) inputEl.value = "";
+    }
+  }
+
+  // --- ПРИВЯЗКА СОБЫТИЙ ---
+  function bindEvents() {
+    document.querySelectorAll(".nav-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.getElementById("hdrWeatherBtn").addEventListener("click", fetchWeather);
+    document.getElementById("refreshWeatherBtn").addEventListener("click", fetchWeather);
+
+    const eventsContainer = document.getElementById("eventsContainer");
+    eventsContainer.addEventListener("click", function(e) {
+      const btn = e.target.closest(".event-btn");
+      if (!btn) return;
+      eventsContainer.querySelectorAll(".event-btn").forEach(function(b) {
+        b.classList.remove("selected");
+      });
+      btn.classList.add("selected");
+      selectedEvent = btn.dataset.event || "";
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", function() {
+      generateOutfit(false);
+    });
+    document.getElementById("regenBtn").addEventListener("click", function() {
+      generateOutfit(true);
+    });
+
+    // Шкаф
+    document.getElementById("openAddModalBtn").addEventListener("click", function() {
+      openItemModal(null);
+    });
+    document.getElementById("batchUploadBtn").addEventListener("click", function() {
+      document.getElementById("batchPhotoInput").click();
+    });
+    document.getElementById("batchPhotoInput").addEventListener("change", function(e) {
+      handleBatchFiles(e.target.files);
+    });
+
+    document.getElementById("wardrobeSearch").addEventListener("input", function(e) {
+      searchQuery = e.target.value || "";
+      renderWardrobe();
+    });
+
+    document.getElementById("categoryFilters").addEventListener("click", function(e) {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      currentFilter = chip.dataset.cat || "all";
+      document.querySelectorAll("#categoryFilters .chip").forEach(function(c) {
+        c.classList.toggle("active", c === chip);
+      });
+      renderWardrobe();
+    });
+
+    document.getElementById("wardrobeGrid").addEventListener("click", function(e) {
+      const card = e.target.closest(".cloth-card");
+      if (!card) return;
+      const id = card.dataset.id;
+      const item = wardrobeCache.find(function(c) { return c.id === id; });
+      if (item) openItemModal(item);
+    });
+
+    // Модалка вещи
+    document.getElementById("closeModalBtn").addEventListener("click", closeItemModal);
+    document.getElementById("itemModal").addEventListener("click", function(e) {
+      if (e.target.id === "itemModal") closeItemModal();
+    });
+    document.getElementById("pickSinglePhotoBtn").addEventListener("click", function() {
+      document.getElementById("singlePhotoInput").click();
+    });
+    document.getElementById("singlePhotoInput").addEventListener("change", function(e) {
+      handleSinglePhotoSelect(e.target.files[0]);
+    });
+    document.getElementById("aiFillBtn").addEventListener("click", fillModalWithAI);
+    document.getElementById("saveItemBtn").addEventListener("click", saveItemFromModal);
+    document.getElementById("deleteItemBtn").addEventListener("click", deleteItemFromModal);
+
+    // Настройки
+    document.getElementById("toggleKeyBtn").addEventListener("click", function() {
+      const inp = document.getElementById("apiKeyInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+    document.getElementById("saveSettingsBtn").addEventListener("click", saveSettings);
+    document.getElementById("updateCityBtn").addEventListener("click", updateCity);
+    document.getElementById("exportBackupBtn").addEventListener("click", exportBackup);
+    document.getElementById("importBackupBtn").addEventListener("click", function() {
+      document.getElementById("backupInput").click();
+    });
+    document.getElementById("backupInput").addEventListener("change", function(e) {
+      importBackup(e.target.files[0]);
+    });
+  }
+
+  // --- ЗАПУСК ---
+  (async function boot() {
+    bindEvents();
+
+    const savedKey = getApiKey();
+    const keyInput = document.getElementById("apiKeyInput");
+    if (keyInput && savedKey) keyInput.value = savedKey;
+
+    const modelSelect = document.getElementById("modelSelect");
+    if (modelSelect) modelSelect.value = getModel();
+
+    const cityInput = document.getElementById("cityInput");
+    if (cityInput) cityInput.value = getSavedCity().name;
+
+    checkApiKeyWarning();
+
+    try {
+      await initDB();
+      await renderWardrobe();
+    } catch (e) {
+      showDebugError("Локальное хранилище: " + e.message);
+    }
+
+    fetchWeather();
+  })();
+</script>
+</body>
+</html>
